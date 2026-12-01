@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { Card, Col, Form, Row } from "react-bootstrap";
+import { useRouter } from "next/navigation";
 import SoundSpeedProfile, {
   type SoundSpeedPoint,
 } from "@/components/charts/SoundSpeedProfile";
@@ -17,8 +18,6 @@ let d = 500; // total ocean depth (m)
 const EMPTY_MEASUREMENTS: SoundSpeedPoint[] = [];
 
 // helper functions
-
-
 
 // ui labels and buttons
 export default function SimulationUI() {
