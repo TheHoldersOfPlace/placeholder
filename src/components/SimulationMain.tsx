@@ -48,6 +48,29 @@ export default function SimulationMain() {
                     return fract((p3.x + p3.y) * p3.z);
                 }
 
+                float sparkles(vec2 uv) {
+                    float cellSize = 2.75;
+                    vec2 grid = uv * u_resolution / cellSize; // roughly 18px per cell
+                    vec2 cell = floor(grid);
+                    float seed = cell.x + cell.y * 57.0;
+
+                    // Keep points away from cell edges so the tiny dots don't get clipped.
+                    vec2 point = 0.30 + 0.40 * vec2(
+                        hash(seed + 1.0),
+                        hash(seed + 2.0)
+                    );
+
+                    vec2 delta = (fract(grid) - point) * cellSize;
+                    //float dotMask = 1.0 - smoothstep(0.8, 1.8, length(delta));
+                    float dotMask = 1.0 - smoothstep(2., 4.5, length(delta));
+                    float selected = step(0.996, hash(seed + 3.0));
+                    float phase = hash(seed + 4.0) * 6.28318;
+                    float pulse = pow(0.5 + 0.5 * sin(u_time * 2.5 + phase), 8.0);
+                    //float pulse = 1.0;
+
+                    return dotMask * selected * pulse;
+                }
+
                 float fade(float t) { return t*t*t*(t*(6.*t-15.)+10.); }
 
                 vec3 fade(vec3 t) {return t*t*t*(t*(t*6.0-15.0)+10.0);}
@@ -168,16 +191,20 @@ export default function SimulationMain() {
 
                     // fill in area between curves; TODO: add specular
                     if (uv.y >= min(d,d2) && uv.y <= max(d,d2)) {
-                        //waterCol = vec4(1.,1.,1.,0.3); // temp
+                        // animated noise mask
+                        float mask = smoothstep(0.1, 0.85, cnoise(vec3(uv.x * 70. + u_time/1., uv.y * 250. + u_time/2., u_time/2.)));
+                        vec3 highlightTint = vec3(1., 1., 1.0);
+
                         if (uv.y >= d) { // "above"
                             waterCol = vec4(.7,.9,1.,1.);
+                            //waterCol.rgb += vec3(sparkles(uv) * 2.0) * mask;
+                            waterCol.rgb += vec3(sparkles(uv) * 2.0);
                         } else if (uv.y >= d2) { // "below"
                             waterCol *= vec4(0.7,0.8,0.8,0.1);
+                            highlightTint = vec3(0.12, 0.25, 0.45);
                         }
-
-                            // adding water highlights w 3d noise
-                            float mask = smoothstep(0.1, 0.85, cnoise(vec3(uv.x * 70. + u_time/2., uv.y * 150. + u_time/4., u_time/5.)));
-                            waterCol += vec4(mask, mask, mask, 0.25) * vec4(0.5,0.5,0.5,1.0);
+                        float highlightAlpha = mask * 0.75;
+                        waterCol.rgb = mix(waterCol.rgb, highlightTint, highlightAlpha);
                     }
 
                     float comb = max(d, d2); // combined height of both fns
@@ -186,7 +213,8 @@ export default function SimulationMain() {
                     vec4 skyColor = vec4(0.167, 0.296, 0.49, 1.0); // will change to lerp or something
                     skyColor = mix(vec4(0.051, 0.075, 0.302, 1.0), vec4(0.314, 0.529, 0.702,1.0), (uv.y + 0.5)/.5); // man idk
                     //waterCol *= skyColor + 0.3; // post processing on water
-                    return vec4(mix(skyColor, waterCol, t));
+                    vec4 result = vec4(mix(skyColor, waterCol, t));
+                    return result;
                 } 
 
                 void main() {
