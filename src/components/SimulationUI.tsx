@@ -201,7 +201,7 @@ export default function SimulationUI({ profile = null }: { profile?: StationProf
 
                                 <Form.Group className="mb-3">
                                     <Form.Label htmlFor="source" className="d-block whitespace-nowrap">
-                                        Source depth: {source} m
+                                        *Source depth: {source} m
                                     </Form.Label>
                                     {profile ? (
                                         <>
@@ -246,6 +246,9 @@ export default function SimulationUI({ profile = null }: { profile?: StationProf
                                         />
                                     )}
                                 </Form.Group>
+                                <p className="whitespace-nowrap -top-5 relative">
+                                    *Source depth is pulled from sound speed profile depth.
+                                </p>
                             </div>
 
                         </Form>
