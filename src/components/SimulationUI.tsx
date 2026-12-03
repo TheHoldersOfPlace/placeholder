@@ -49,10 +49,10 @@ export default function SimulationUI() {
     const surfaceY = convertDepth(0); // water surface
 
     // reflection
-        const hitDistance =
-        Math.abs(dy) < 1e-6
-            ? -1
-            : (surfaceY - source_coords.y) / dy;
+    const hitDistance =
+    Math.abs(dy) < 1e-6
+        ? -1
+        : (surfaceY - source_coords.y) / dy;
 
     const distanceToSvgEdge = (
         x: number,
@@ -241,7 +241,7 @@ export default function SimulationUI() {
                             y1={source_coords.y}
                             x2={endpoint.x}
                             y2={endpoint.y}
-                            stroke="white"
+                            stroke="cyan"
                             strokeWidth="1.5"
                         />
                         {/* reflected ray, if any */}
@@ -251,7 +251,7 @@ export default function SimulationUI() {
                                 y1={endpoint.y}
                                 x2={reflectedEnd.x}
                                 y2={reflectedEnd.y}
-                                stroke="white"
+                                stroke="cyan"
                                 strokeWidth="1.5"
                             />
                         )}
