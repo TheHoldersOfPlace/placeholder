@@ -49,7 +49,7 @@ export default function StationSimulation({ locationQuery }: { locationQuery: st
 
   return (
     <>
-      {status && <p role="status">{status}</p>}
+      {status && <p className="relative -top-6 text-center" role="status">{status}</p>}
       <SimulationUI key={profile?.station.profileId ?? "default"} profile={profile} />
     </>
   );
