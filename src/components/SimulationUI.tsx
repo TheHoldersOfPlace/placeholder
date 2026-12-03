@@ -17,20 +17,27 @@ let d = 500; // total ocean depth (m)
 
 const EMPTY_MEASUREMENTS: SoundSpeedPoint[] = [];
 
+export type StationProfile = {
+    station: { profileId: number };
+    measurements: SoundSpeedPoint[];
+};
 // helper functions
 
 // ui labels and buttons
-export default function SimulationUI() {
+export default function SimulationUI({ profile = null }: { profile?: StationProfile | null }) {
     const y_height = 300;
     const x_length = 500;
 
     // updatable variables
     const [time, setTime] = useState(0); // so we can update per-frame
     const [theta, setTheta] = useState(10); // launch angle (degrees)
-    const [source, setSource] = useState(1500); // source depth
+    const [manualSource, setManualSource] = useState(1500);
+    const [selectedIndex, setSelectedIndex] = useState(0);
+    const selectedMeasurement = profile?.measurements[selectedIndex];
+    const source = selectedMeasurement?.depthM ?? manualSource;
     const [thermocline, setThermocline] = useState(-2);
     //const [depth, setDepth] = useState(2500);
-    const depth = 2500; // fixed depth
+    const depth = Math.max(2500, profile?.measurements[profile.measurements.length - 1]?.depthM ?? 0);
 
     // ui vars
     const x_pad = 50;
@@ -89,7 +96,7 @@ export default function SimulationUI() {
         initialRayEdge.y - source_coords.y
     );
     const hitsTop =
-        dy < 0 && hitDistance > 0 && hitDistance < edgeDistance;
+        dy < 0 && hitDistance >= 0 && hitDistance < edgeDistance;
 
     const endpoint = hitsTop
     ? { x: source_coords.x + hitDistance * dx, y: surfaceY }
@@ -98,7 +105,7 @@ export default function SimulationUI() {
     const reflectedEnd = distanceToSvgEdge(endpoint.x, endpoint.y, dx, -dy);
 
     // circle to show sound speed
-    let speed = 1500.; // temp; will draw from map values later
+    const speed = selectedMeasurement?.soundSpeedMS ?? 1500;
     const xAxisMeters = 2500;
     const scaled_units = x_length/xAxisMeters;
     const circleSpeed = speed * scaled_units;
@@ -121,7 +128,7 @@ export default function SimulationUI() {
             (circleSpeed * (time - timeOffset)) % totalLength + totalLength
         ) % totalLength;
 
-        if (distance <= firstSegmentLength) {
+        if (firstSegmentLength > 0 && distance <= firstSegmentLength) {
             const progress = distance / firstSegmentLength;
 
             return {
@@ -161,7 +168,7 @@ export default function SimulationUI() {
                 <Col className="relative">
                     {/* Sound speed profile graph */}
                     <div className="absolute left-0 top-4 w-[240px]">
-                        <SoundSpeedProfile measurements={EMPTY_MEASUREMENTS} />
+                        <SoundSpeedProfile measurements={profile?.measurements ?? EMPTY_MEASUREMENTS} />
                     </div>
 
                     {/* Sliders below sound speed profile */}
@@ -187,15 +194,35 @@ export default function SimulationUI() {
                                     <Form.Label htmlFor="source" className="d-block whitespace-nowrap">
                                         Source depth: {source} m
                                     </Form.Label>
-                                    <Form.Range
-                                        id="source"
-                                        min={0}
-                                        max={depth}
-                                        step={10}
-                                        value={source}
-                                        className="w-[150px]"
-                                        onChange={(event) => setSource(Number(event.target.value))}
-                                    />
+                                    {profile ? (
+                                        <>
+                                            <Form.Select
+                                                id="source"
+                                                value={selectedIndex}
+                                                className="w-[150px]"
+                                                onChange={(event) => setSelectedIndex(Number(event.target.value))}
+                                            >
+                                                {profile.measurements.map((measurement, index) => (
+                                                    <option key={measurement.depthM} value={index}>
+                                                        {measurement.depthM} m
+                                                    </option>
+                                                ))}
+                                            </Form.Select>
+                                            {selectedMeasurement && (
+                                                <span className="text-sm">Sound speed: {selectedMeasurement.soundSpeedMS.toFixed(2)} m/s</span>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <Form.Range
+                                            id="source"
+                                            min={0}
+                                            max={depth}
+                                            step={10}
+                                            value={source}
+                                            className="w-[150px]"
+                                            onChange={(event) => setManualSource(Number(event.target.value))}
+                                        />
+                                    )}
                                 </Form.Group>
 
                                 <Form.Group className="mb-3">
@@ -267,12 +294,11 @@ export default function SimulationUI() {
                             />
                         ))}
                         {/* axis labels */}
-                        <text x="14" y={spacing(0)} fill="white" fontFamily="Courier" fontSize="10">0m</text>
-                        <text x="14" y={spacing(1)} fill="white" fontFamily="Courier" fontSize="10">500m</text>
-                        <text x="14" y={spacing(2)} fill="white" fontFamily="Courier" fontSize="10">1000m</text>
-                        <text x="14" y={spacing(3)} fill="white" fontFamily="Courier" fontSize="10">1500m</text>
-                        <text x="14" y={spacing(4)} fill="white" fontFamily="Courier" fontSize="10">2000m</text>
-                        <text x="14" y={spacing(5)} fill="white" fontFamily="Courier" fontSize="10">2500m</text>
+                        {Array.from({ length: label_num }, (_, i) => (
+                            <text key={i} x="14" y={spacing(i)} fill="white" fontFamily="Courier" fontSize="10">
+                                {Number((depth * i / (label_num - 1)).toFixed(1))}m
+                            </text>
+                        ))}
                     </svg>
                 </Col>
             </Row>
