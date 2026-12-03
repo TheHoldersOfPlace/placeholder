@@ -1,17 +1,29 @@
 import Link from "next/link";
 import { Button, Card, Col, Container, Row } from 'react-bootstrap';
 import SimulationMain from "../../components/SimulationMain";
-import SimulationUI from "../../components/SimulationUI";
+import StationSimulation from "../../components/StationSimulation";
 import Image from 'next/image';
 
-export default function SimulatorPage() {
+export default async function SimulatorPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lat?: string | string[]; lon?: string | string[] }>;
+}) {
+  const { lat, lon } = await searchParams;
+  const query = new URLSearchParams();
+  for (const [key, values] of [["lat", lat], ["lon", lon]] as const) {
+    if (values !== undefined) {
+      for (const value of Array.isArray(values) ? values : [values]) query.append(key, value);
+    }
+  }
+  const locationQuery = query.toString();
   return (
     <main className="relative min-h-screen overflow-hidden">
             <SimulationMain /> 
             <section className="absolute inset-0 z-10 p-8 text-white">
                 <Link href="/">← Home</Link>
                 <h1>Sound Speed Simulation</h1>
-                <SimulationUI /> 
+                <StationSimulation key={locationQuery} locationQuery={locationQuery} />
             </section>
             <Image
               src="/img/TransparentPlaceholderLogo.png"

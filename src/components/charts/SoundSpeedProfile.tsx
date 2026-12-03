@@ -20,7 +20,6 @@ export type SoundSpeedPoint = {
 };
 
 // This tells the component to expect an array of sound speed measurements.
-// Eventually, these measurements will come from our Prisma Postgres database.
 type SoundSpeedProfileProps = {
   measurements: SoundSpeedPoint[];
 };
@@ -53,7 +52,6 @@ function SoundSpeedProfile({
       </h2>
 
       {/* If there are no valid measurements, we display a message instead of an empty graph. */}
-      {/* Once we connect our database, this will be replaced by an actual profile. */}
       {points.length === 0 ? (
         <p className="p-4 text-center text-sm text-gray-300">
           No station profile loaded.
@@ -72,7 +70,7 @@ function SoundSpeedProfile({
 
               // We use a scatter plot with lines to connect the measurements.
               type: 'scatter',
-              mode: 'lines',
+              mode: 'lines+markers',
 
               // These settings make the profile line cyan and 3 pixels thick.
               line: {

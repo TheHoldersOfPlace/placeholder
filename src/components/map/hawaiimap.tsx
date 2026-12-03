@@ -247,7 +247,14 @@ export default function HawaiiMap() {
         router.push(`/simulator?${params.toString()}`);
       };
       graph.on("plotly_click", click);
-      const observer = new ResizeObserver(() => { void Plotly.Plots.resize(map); });
+      const observer = new ResizeObserver(() => {
+        if (cancelled || !map.isConnected || map.getClientRects().length === 0) return;
+        void Promise.resolve(Plotly.Plots.resize(map)).catch((error: unknown) => {
+          if (!cancelled) {
+            setStatus(`Could not resize map: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        });
+      });
       observer.observe(map);
       detach = () => { graph.removeListener("plotly_click", click); observer.disconnect(); };
     }
