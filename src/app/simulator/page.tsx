@@ -10,7 +10,10 @@ export default function SimulatorPage() {
             <SimulationMain /> 
             <section className="absolute inset-0 z-10 p-8 text-white">
                 <Link href="/">← Home</Link>
-                <h1>Sound Speed Simulation</h1>
+                <p>
+                  <Link href="/map">← Back to Map</Link>
+                </p>
+                <h1 className="relative -top-4 text-center text-4xl font-bold">Sound Speed Simulation</h1>
                 <SimulationUI /> 
             </section>
             <Image
