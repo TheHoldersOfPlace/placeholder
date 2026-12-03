@@ -35,6 +35,15 @@ export default function SimulationUI({ profile = null }: { profile?: StationProf
     const [selectedIndex, setSelectedIndex] = useState(0);
     const selectedMeasurement = profile?.measurements[selectedIndex];
     const source = selectedMeasurement?.depthM ?? manualSource;
+    const sourceTickIndices = profile && profile.measurements.length > 0
+        ? Array.from(new Set([
+            0,
+            ...Array.from({ length: 3 }, (_, index) =>
+                Math.round((index + 1) * (profile.measurements.length - 1) / 4)
+            ),
+            profile.measurements.length - 1,
+        ]))
+        : [];
     const [thermocline, setThermocline] = useState(-2);
     //const [depth, setDepth] = useState(2500);
     const depth = Math.max(2500, profile?.measurements[profile.measurements.length - 1]?.depthM ?? 0);
@@ -196,18 +205,31 @@ export default function SimulationUI({ profile = null }: { profile?: StationProf
                                     </Form.Label>
                                     {profile ? (
                                         <>
-                                            <Form.Select
-                                                id="source"
-                                                value={selectedIndex}
-                                                className="w-[150px]"
-                                                onChange={(event) => setSelectedIndex(Number(event.target.value))}
-                                            >
-                                                {profile.measurements.map((measurement, index) => (
-                                                    <option key={measurement.depthM} value={index}>
-                                                        {measurement.depthM} m
-                                                    </option>
-                                                ))}
-                                            </Form.Select>
+                                            <div className="relative w-[150px]">
+                                                <Form.Range
+                                                    id="source"
+                                                    min={0}
+                                                    max={Math.max(profile.measurements.length - 1, 0)}
+                                                    step={1}
+                                                    value={selectedIndex}
+                                                    className="w-full"
+                                                    onChange={(event) => setSelectedIndex(Number(event.target.value))}
+                                                />
+                                                <div className="pointer-events-none absolute inset-x-2 top-7 h-1" aria-hidden="true">
+                                                    {sourceTickIndices.map((index) => (
+                                                        <span
+                                                            key={index}
+                                                            className="absolute h-1 w-px -translate-x-1/2 bg-white/70"
+                                                            style={{
+                                                                left: `${profile.measurements.length > 1
+                                                                    ? index / (profile.measurements.length - 1) * 100
+                                                                    : 50}%`,
+                                                            }}
+                                                            title={`${profile.measurements[index].depthM} m`}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            </div>
                                             {selectedMeasurement && (
                                                 <span className="text-sm">Sound speed: {selectedMeasurement.soundSpeedMS.toFixed(2)} m/s</span>
                                             )}
@@ -223,21 +245,6 @@ export default function SimulationUI({ profile = null }: { profile?: StationProf
                                             onChange={(event) => setManualSource(Number(event.target.value))}
                                         />
                                     )}
-                                </Form.Group>
-
-                                <Form.Group className="mb-3">
-                                    <Form.Label htmlFor="thermocline" className="d-block whitespace-nowrap">
-                                        Thermocline gradient: {thermocline}
-                                    </Form.Label>
-                                    <Form.Range
-                                        id="thermocline"
-                                        min={-5}
-                                        max={0}
-                                        step={0.1}
-                                        value={thermocline}
-                                        className="w-[150px]"
-                                        onChange={(event) => setThermocline(Number(event.target.value))}
-                                    />
                                 </Form.Group>
                             </div>
 
