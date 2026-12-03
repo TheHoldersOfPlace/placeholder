@@ -21,10 +21,12 @@ export default async function SimulatorPage({
     <main className="relative min-h-screen overflow-hidden">
             <SimulationMain /> 
             <section className="absolute inset-0 z-10 p-8 text-white">
-                <Link href="/">← Home</Link>
-                <p>
-                  <Link href="/map">← Back to Map</Link>
-                </p>
+                <nav className="relative z-20">
+                  <Link href="/">← Home</Link>
+                  <p>
+                    <Link href="/map">← Back to Map</Link>
+                  </p>
+                </nav>
                 <h1 className="relative -top-6 text-center text-4xl font-bold">Sound Speed Simulation</h1>
                 {/*<SimulationUI /> */} 
                 <StationSimulation key={locationQuery} locationQuery={locationQuery} />
