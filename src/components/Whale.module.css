@@ -1,0 +1,24 @@
+.whale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: clamp(150px, 24vw, 280px);
+  aspect-ratio: 304 / 163;
+  pointer-events: none;
+  transform: translate3d(15vw, 25vh, 0);
+}
+
+.sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whale {
+    top: 25%;
+    left: 15%;
+    transform: none;
+  }
+}

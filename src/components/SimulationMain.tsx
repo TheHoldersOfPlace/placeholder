@@ -217,6 +217,35 @@ export default function SimulationMain() {
                     return result;
                 } 
 
+                vec2 bubble(vec2 uv, float scale) {
+                    if (uv.y < 0.2) return vec2(0.0);
+
+                    vec2 grid = uv * vec2(u_resolution.x / u_resolution.y, 1.0) * scale;
+                    float column = floor(grid.x);
+                    float seed = hash(column + 7.31);
+                    float current = step(0.72, hash(seed + 11.7));
+                    float speed = mix(0.05, 0.1, hash(seed + 23.4));
+                    float phase = fract(u_time * speed + hash(seed + 37.1));
+                    float radius = mix(0.06, 0.12, hash(seed + 51.8));
+                    float centerX = column + mix(0.2, 0.8, hash(seed + 66.2)) +
+                        perlinNoise1D(u_time * 0.3 + column * 7.0) * 0.06;
+                    float centerY = mix(scale + radius, 0.2 * scale, phase);
+
+                    vec2 delta = grid - vec2(centerX, centerY);
+                    float distanceToCenter = length(delta);
+                    float outer = 1.0 - smoothstep(radius, radius + 0.025, distanceToCenter);
+                    float inner = 1.0 - smoothstep(radius * 0.75, radius, distanceToCenter);
+                    float ring = max(outer - inner, 0.0) * current;
+                    float highlight = (1.0 - smoothstep(
+                        radius * 0.1,
+                        radius * 0.35,
+                        length(delta + vec2(radius * 0.3))
+                    )) * current;
+                    float opacity = smoothstep(0.2, 0.34, uv.y);
+
+                    return vec2(ring, max(ring * 0.4, highlight)) * opacity;
+                }
+
                 void main() {
                     vec2 uv = gl_FragCoord.xy / u_resolution.xy;
                     uv.y = 1.0 - uv.y; // flip y for correct orientation
@@ -246,6 +275,9 @@ export default function SimulationMain() {
                     vec4 rayCol = rays1 * 0.5 + rays2 * 0.4;
 
                     vec4 waterCol = baseCol + rayCol;
+
+                    vec2 bubbles = bubble(uv, 32.0);
+                    waterCol.rgb += vec3(bubbles.x, bubbles.y, bubbles.x) * 0.5;
 
                     // brightness adjustments (gradient effect)
                     float brightness = 1.0 - (coord.y / u_resolution.y);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button, Card, Col, Container, Row } from 'react-bootstrap';
 import SimulationMain from "../../components/SimulationMain";
 import StationSimulation from "../../components/StationSimulation";
+import Whale from "../../components/Whale";
 import Image from 'next/image';
 
 export default async function SimulatorPage({
@@ -20,6 +21,7 @@ export default async function SimulatorPage({
   return (
     <main className="relative min-h-screen overflow-hidden">
             <SimulationMain /> 
+            <Whale />
             <section className="absolute inset-0 z-10 p-8 text-white">
                 <nav className="relative z-20">
                   <Link href="/">← Home</Link>
